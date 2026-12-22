@@ -28,13 +28,19 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  flutter_svg: ^2.0.10
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
 
 dev_dependencies:
   flutter_test:
@@ -52,7 +58,16 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
+  assets:
+    - assets/images/
+  fonts:
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/static/Lora-Regular.ttf
+        - asset: assets/fonts/static/Lora-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/static/Lora-SemiBold.ttf
+          weight: 600
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
