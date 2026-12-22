@@ -7,7 +7,7 @@ import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
-import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
 import 'app_shell.dart';

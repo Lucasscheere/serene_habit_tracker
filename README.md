@@ -1,17 +1,64 @@
-# serene_habit_tracker
+# Serene Habit Tracker
 
-A new Flutter project.
+Aplicativo Android, feito em Flutter, para acompanhamento de hábitos diários com um visual calmo e minimalista.
 
-## Getting Started
+> Projeto em desenvolvimento.
 
-This project is a starting point for a Flutter application.
+## Funcionalidades
 
-A few resources to get you started if this is your first Flutter project:
+**Prontas**
+- Login e logout com Google (Firebase Authentication)
+- Redirecionamento conforme o estado de autenticação
+- Navegação por quatro abas: Hoje, Hábitos, Progresso e Perfil
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+**Em andamento**
+- Tela de Perfil
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**Planejadas**
+- Criar, editar e arquivar hábitos
+- Checklist diário e constância (dias seguidos sem falta)
+- Persistência no Cloud Firestore
+- Lembretes
+- Exclusão de conta
+
+## Tecnologias
+
+- Flutter e Dart
+- Riverpod (estado e injeção de dependências)
+- go_router (navegação)
+- Firebase Authentication e Google Sign-In
+- material_ui
+
+## Arquitetura
+
+Clean Architecture organizada por funcionalidade (*feature-first*), com *Repository pattern*.
+
+```
+lib/
+├── app/          roteamento e theme
+├── shared/       widgets reutilizáveis
+└── features/     cada funcionalidade (domain, data, presentation)
+```
+
+As camadas são criadas apenas quando há conteúdo para elas.
+
+## Como executar
+
+Pré-requisitos: Flutter, Android SDK, Firebase CLI e FlutterFire CLI.
+
+1. Clone o repositório e instale as dependências:
+   ```bash
+   git clone https://github.com/Lucasscheere/serene_habit_tracker.git
+   cd serene_habit_tracker
+   flutter pub get
+   ```
+2. Crie um projeto no Firebase e ative o login com Google.
+3. Gere a configuração do seu projeto:
+   ```bash
+   flutterfire configure
+   ```
+4. Registre no Firebase o SHA-1 da sua chave de depuração.
+5. Execute:
+   ```bash
+   flutter run
+   ```

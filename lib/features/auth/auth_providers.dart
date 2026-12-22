@@ -1,3 +1,5 @@
+import 'domain/auth_user.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/firebase_auth_repository.dart';
@@ -20,4 +22,10 @@ final authStateProvider = Provider<AuthState>((ref) {
         loading: () => const AuthUnknown(),
         error: (_, _) => const AuthUnauthenticated(),
       );
+});
+
+
+final currentUserProvider = Provider<AuthUser?>((ref) {
+  final state = ref.watch(authStateProvider);
+  return state is AuthAuthenticated ? state.user : null;
 });
