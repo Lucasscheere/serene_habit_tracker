@@ -4,7 +4,11 @@ abstract interface class HabitRepository {
   /// Inclui os arquivados, necessários para o progresso.
   Stream<List<Habit>> watchHabits();
 
-  Future<void> create({required String name, required Set<int> weekdays});
+  Future<void> create({
+    required String name,
+    required Set<int> weekdays,
+    String? reminderTime,
+  });
 
   Future<void> setCompleted(String habitId, DateTime date, bool completed);
 

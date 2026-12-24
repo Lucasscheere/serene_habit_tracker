@@ -9,6 +9,8 @@ abstract final class AppRoutes {
 
   static const habits = '/habits';
 
+  static const newHabit = '/habits/new';
+
   static const progress = '/progress';
 
   static const profile = '/profile';

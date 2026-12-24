@@ -7,6 +7,7 @@ import '../../features/auth/domain/auth_state.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
+import '../../features/habits/presentation/new_habit_screen.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
@@ -19,7 +20,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authRefresh = ValueNotifier<AuthState>(ref.read(authStateProvider));
   ref.listen<AuthState>(
     authStateProvider,
-        (_, next) => authRefresh.value = next,
+    (_, next) => authRefresh.value = next,
   );
   ref.onDispose(authRefresh.dispose);
 
@@ -39,6 +40,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.newHabit,
+        builder: (context, state) => const NewHabitScreen(),
       ),
       // Telas com a barra inferior: um ramo para cada aba, na ordem da barra.
       StatefulShellRoute.indexedStack(
