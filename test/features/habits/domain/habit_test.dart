@@ -9,6 +9,7 @@ void main() {
     weekdays: {DateTime.monday},
     createdAt: DateTime(2026, 12, 7, 22, 30),
     archivedAt: DateTime(2026, 12, 21),
+    reminderTime: '08:00',
   );
 
   test('previsto no dia da criação', () {
@@ -25,5 +26,27 @@ void main() {
 
   test('não previsto a partir do arquivamento', () {
     expect(habit.isScheduledOn(DateTime(2026, 12, 21)), isFalse);
+    expect(habit.isArchived, isTrue);
+  });
+
+  test('expõe reminderTime quando definido', () {
+    expect(habit.reminderTime, '08:00');
+  });
+
+  test('calcula sequência ignorando hoje ainda pendente', () {
+    final daily = Habit(
+      id: '2',
+      name: 'Caminhar',
+      weekdays: {1, 2, 3, 4, 5, 6, 7},
+      createdAt: DateTime(2026, 12, 20),
+      completedDates: {
+        DateTime(2026, 12, 20),
+        DateTime(2026, 12, 21),
+        DateTime(2026, 12, 22),
+      },
+    );
+
+    expect(daily.streakEndingOn(DateTime(2026, 12, 23)), 3);
+    expect(daily.streakEndingOn(DateTime(2026, 12, 22)), 3);
   });
 }

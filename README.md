@@ -1,29 +1,25 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Serene Habit Tracker" width="420" />
+</p>
+
 # Serene Habit Tracker
 
 Aplicativo Android, feito em Flutter, para acompanhamento de hábitos diários com um visual calmo e minimalista.
 
-> Projeto em desenvolvimento.
-
 ## Funcionalidades
 
-**Prontas**
 - Login e logout com Google (Firebase Authentication)
 - Redirecionamento conforme o estado de autenticação
 - Navegação por quatro abas: Hoje, Hábitos, Progresso e Perfil
-- Tela de Perfil com dados da conta e logout
 - Persistência de hábitos no Cloud Firestore (`users/{userId}/habits/{habitId}`)
-- Tela de Hábitos com estado vazio, listagem em tempo real, sequência de dias seguidos (*streak*), arquivamento e exclusão permanente
-- Tela de criação de novo hábito com seleção de dias da semana, horário de lembrete opcional e verificação/atalho para permissão de notificações
-- Testes unitários do domínio de hábitos (`habit_test.dart`)
-
-**Pendentes / Próximos passos**
-- Tela **Hoje** com checklist diário de hábitos
-- Tela **Progresso** com histórico e estatísticas (incluindo hábitos arquivados)
-- Edição de hábitos existentes
-- Visualização de hábitos arquivados
-- Agendamento real de notificações locais (`flutter_local_notifications`)
-- Exclusão de conta
-- Mais testes automatizados (repositório, providers e widgets)
+- Tela **Hoje** com resumo diário, barra de progresso, seletor semanal (`SEG`–`DOM`), constância e checklist em tempo real
+- Tela **Hábitos** com estado vazio, listagem em tempo real, sequência de dias seguidos (*streak*), edição, arquivamento e exclusão permanente
+- Tela **Hábitos Arquivados** com estado vazio, data de arquivamento, restauração e exclusão permanente
+- Tela **Novo Hábito / Editar Hábito** (`/habits/new` e `/habits/edit`) com seleção de dias da semana, horário de lembrete opcional e fluxo de permissão de notificações (com atalho para as configurações do aparelho)
+- Agendamento local recorrente de lembretes por dia da semana (`flutter_local_notifications`), sincronizado automaticamente ao criar, editar, arquivar, restaurar ou excluir hábitos
+- Tela **Progresso** com estado vazio, ritmo das últimas 2 semanas, destaques objetivos e histórico recente (incluindo hábitos arquivados)
+- Tela **Perfil** com dados da conta, logout e exclusão de conta (com confirmação irreversível e remoção dos hábitos no Firestore)
+- Testes unitários de domínio, formatadores, utilitários de data e estatísticas de progresso
 
 ## Tecnologias
 
@@ -32,6 +28,7 @@ Aplicativo Android, feito em Flutter, para acompanhamento de hábitos diários c
 - go_router (navegação)
 - Firebase Authentication e Google Sign-In
 - Cloud Firestore
+- `flutter_local_notifications` e `timezone` (lembretes locais)
 - `permission_handler` (permissões de notificação)
 - `material_ui`
 

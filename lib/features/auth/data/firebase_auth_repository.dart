@@ -44,23 +44,8 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     try {
-      await _ensureGoogleInitialized();
-
-      if (!_google.supportsAuthenticate()) {
-        throw const AuthFailure(
-          'O login com Google não é suportado nesta plataforma.',
-        );
-      }
-
-      final account = await _google.authenticate();
-      final idToken = account.authentication.idToken;
-      if (idToken == null) {
-        throw const AuthFailure(
-          'Não foi possível obter as credenciais do Google. Tente novamente.',
-        );
-      }
-
-      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      final credential = await _authenticateWithGoogle();
+      if (credential == null) return;
       await _auth.signInWithCredential(credential);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return;
@@ -72,12 +57,69 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  Future<OAuthCredential?> _authenticateWithGoogle() async {
+    await _ensureGoogleInitialized();
+
+    if (!_google.supportsAuthenticate()) {
+      throw const AuthFailure(
+        'O login com Google não é suportado nesta plataforma.',
+      );
+    }
+
+    final account = await _google.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null) {
+      throw const AuthFailure(
+        'Não foi possível obter as credenciais do Google. Tente novamente.',
+      );
+    }
+
+    return GoogleAuthProvider.credential(idToken: idToken);
+  }
+
   @override
   Future<void> signOut() async {
     // Firebase primeiro: o estado muda imediatamente e o roteador reage.
     await _auth.signOut();
     // Limpar a conta em cache do Google é melhor esforço; sua falha
     // não deve impedir o encerramento da sessão.
+    try {
+      await _ensureGoogleInitialized();
+      await _google.signOut();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'requires-recent-login') {
+        throw AuthFailure(_messageFor(e));
+      }
+
+      try {
+        final credential = await _authenticateWithGoogle();
+        if (credential == null) return;
+        await user.reauthenticateWithCredential(credential);
+        await user.delete();
+      } on GoogleSignInException catch (signInError) {
+        if (signInError.code == GoogleSignInExceptionCode.canceled) {
+          throw const AuthFailure(
+            'Reautenticação cancelada. A conta não foi excluída.',
+          );
+        }
+        throw const AuthFailure(
+          'Não foi possível confirmar sua identidade. Tente novamente.',
+        );
+      } on FirebaseAuthException catch (reauthError) {
+        throw AuthFailure(_messageFor(reauthError));
+      }
+    }
+
     try {
       await _ensureGoogleInitialized();
       await _google.signOut();

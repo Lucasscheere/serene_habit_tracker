@@ -12,7 +12,7 @@ class SereneAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.leading,
     this.centerTitle = true,
-});
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,11 @@ class SereneAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       title: Text(
         title,
-        style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 24, color: theme.colorScheme.onSecondaryContainer),
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontSize: 24,
+          color: theme.colorScheme.onSecondaryContainer,
+        ),
       ),
       backgroundColor: theme.colorScheme.surface,
       leading: leading,

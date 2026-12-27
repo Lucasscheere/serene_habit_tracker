@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'features/habits/data/habit_notification_service.dart';
+import 'features/habits/habits_providers.dart';
 import 'firebase_options.dart';
 
 Future<void> bootstrap() async {
@@ -10,5 +12,15 @@ Future<void> bootstrap() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(const ProviderScope(child: SereneApp()));
+  final notificationService = HabitNotificationService();
+  await notificationService.initialize();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        habitNotificationServiceProvider.overrideWithValue(notificationService),
+      ],
+      child: const SereneApp(),
+    ),
+  );
 }

@@ -34,7 +34,7 @@ class HabitsEmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Crie hábitos simples e acompanhe sua consistência '
-                  'no seu próprio ritmo.',
+              'no seu próprio ritmo.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),

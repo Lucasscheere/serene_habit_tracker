@@ -24,7 +24,6 @@ final authStateProvider = Provider<AuthState>((ref) {
       );
 });
 
-
 final currentUserProvider = Provider<AuthUser?>((ref) {
   final state = ref.watch(authStateProvider);
   return state is AuthAuthenticated ? state.user : null;

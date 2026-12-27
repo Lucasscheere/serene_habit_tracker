@@ -44,15 +44,40 @@ class HabitsScreen extends ConsumerWidget {
         ),
         data: (habits) {
           final activeHabits = habits.where((h) => !h.isArchived).toList();
+          final hasArchived = habits.any((h) => h.isArchived);
           if (activeHabits.isEmpty) {
-            return HabitsEmptyState(
-              onCreate: () => context.push(AppRoutes.newHabit),
+            return Column(
+              children: [
+                Expanded(
+                  child: HabitsEmptyState(
+                    onCreate: () => context.push(AppRoutes.newHabit),
+                  ),
+                ),
+                if (hasArchived)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: TextButton(
+                      onPressed: () => context.push(AppRoutes.archivedHabits),
+                      child: Text(
+                        'Ver itens arquivados',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                      ),
+                    ),
+                  ),
+              ],
             );
           }
 
           return _HabitsListView(
             habits: activeHabits,
             onCreate: () => context.push(AppRoutes.newHabit),
+            onViewArchived: () => context.push(AppRoutes.archivedHabits),
+            onEdit: (habit) => context.push(AppRoutes.editHabit, extra: habit),
             onArchive: (habit) => _archiveHabit(context, ref, habit),
             onDelete: (habit) => _confirmDelete(context, ref, habit),
           );
@@ -71,6 +96,7 @@ class HabitsScreen extends ConsumerWidget {
 
     try {
       await repository.archive(habit.id);
+      await ref.read(habitNotificationServiceProvider).cancelForHabit(habit.id);
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -115,6 +141,7 @@ class HabitsScreen extends ConsumerWidget {
 
     try {
       await repository.deletePermanently(habit.id);
+      await ref.read(habitNotificationServiceProvider).cancelForHabit(habit.id);
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -128,12 +155,16 @@ class _HabitsListView extends StatelessWidget {
   const _HabitsListView({
     required this.habits,
     required this.onCreate,
+    required this.onViewArchived,
+    required this.onEdit,
     required this.onArchive,
     required this.onDelete,
   });
 
   final List<Habit> habits;
   final VoidCallback onCreate;
+  final VoidCallback onViewArchived;
+  final ValueChanged<Habit> onEdit;
   final ValueChanged<Habit> onArchive;
   final ValueChanged<Habit> onDelete;
 
@@ -177,6 +208,7 @@ class _HabitsListView extends StatelessWidget {
         for (final habit in habits) ...[
           HabitCard(
             habit: habit,
+            onEdit: () => onEdit(habit),
             onArchive: () => onArchive(habit),
             onDelete: () => onDelete(habit),
           ),
@@ -192,6 +224,20 @@ class _HabitsListView extends StatelessWidget {
             label: const Text(
               'Criar Novo Hábito',
               style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Center(
+          child: TextButton(
+            onPressed: onViewArchived,
+            child: Text(
+              'Ver itens arquivados',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: colors.onSurface,
+              ),
             ),
           ),
         ),

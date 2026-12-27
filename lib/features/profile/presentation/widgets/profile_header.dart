@@ -55,7 +55,10 @@ class _Avatar extends StatelessWidget {
   final String? photoUrl;
 
   String get _initials {
-    final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '';
     final first = parts.first.characters.first;
     final last = parts.length > 1 ? parts.last.characters.first : '';
@@ -75,11 +78,11 @@ class _Avatar extends StatelessWidget {
         child: initials.isEmpty
             ? Icon(Icons.person, size: 40, color: colors.onPrimaryContainer)
             : Text(
-          initials,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            color: colors.onPrimaryContainer,
-          ),
-        ),
+                initials,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
       ),
     );
 
@@ -90,12 +93,12 @@ class _Avatar extends StatelessWidget {
         child: url == null
             ? fallback
             : Image.network(
-          url,
-          fit: BoxFit.cover,
-          loadingBuilder: (_, child, progress) =>
-          progress == null ? child : fallback,
-          errorBuilder: (_, _, _) => fallback,
-        ),
+                url,
+                fit: BoxFit.cover,
+                loadingBuilder: (_, child, progress) =>
+                    progress == null ? child : fallback,
+                errorBuilder: (_, _, _) => fallback,
+              ),
       ),
     );
   }

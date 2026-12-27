@@ -43,6 +43,20 @@ class FirestoreHabitRepository implements HabitRepository {
   }
 
   @override
+  Future<void> update({
+    required String habitId,
+    required String name,
+    required Set<int> weekdays,
+    String? reminderTime,
+  }) {
+    return _habits.doc(habitId).update({
+      'name': name,
+      'weekdays': weekdays.toList()..sort(),
+      'reminderTime': reminderTime,
+    });
+  }
+
+  @override
   Future<void> setCompleted(String habitId, DateTime date, bool completed) {
     final key = _formatDate(Habit.dayOf(date));
     return _habits.doc(habitId).update({
@@ -59,8 +73,25 @@ class FirestoreHabitRepository implements HabitRepository {
   }
 
   @override
+  Future<void> unarchive(String habitId) {
+    return _habits.doc(habitId).update({'archivedAt': null});
+  }
+
+  @override
   Future<void> deletePermanently(String habitId) {
     return _habits.doc(habitId).delete();
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    final snapshot = await _habits.get();
+    if (snapshot.docs.isEmpty) return;
+
+    final batch = _habits.firestore.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
   }
 
   Habit _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {

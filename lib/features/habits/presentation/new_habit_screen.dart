@@ -4,11 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../app/theme/theme.dart';
+import '../domain/habit.dart';
 import '../habits_providers.dart';
 import 'widgets/habit_formatters.dart';
 
 class NewHabitScreen extends ConsumerStatefulWidget {
-  const NewHabitScreen({super.key});
+  const NewHabitScreen({super.key, this.habit});
+
+  /// Quando informado, a tela entra em modo de edição.
+  final Habit? habit;
 
   @override
   ConsumerState<NewHabitScreen> createState() => _NewHabitScreenState();
@@ -34,9 +38,30 @@ class _NewHabitScreenState extends ConsumerState<NewHabitScreen> {
   PermissionStatus? _notificationStatus;
   late final AppLifecycleListener _lifecycleListener;
 
+  bool get _isEditing => widget.habit != null;
+
   @override
   void initState() {
     super.initState();
+    final existing = widget.habit;
+    if (existing != null) {
+      _nameController.text = existing.name;
+      _selectedWeekdays
+        ..clear()
+        ..addAll(existing.weekdays);
+      final time = existing.reminderTime;
+      if (time != null && time.contains(':')) {
+        final parts = time.split(':');
+        final hour = int.tryParse(parts[0]);
+        final minute = int.tryParse(parts[1]);
+        if (hour != null && minute != null) {
+          _reminderEnabled = true;
+          _reminderTime = TimeOfDay(hour: hour, minute: minute);
+        }
+      } else {
+        _reminderEnabled = false;
+      }
+    }
     _lifecycleListener = AppLifecycleListener(
       onResume: _checkNotificationPermission,
     );
@@ -134,12 +159,37 @@ class _NewHabitScreenState extends ConsumerState<NewHabitScreen> {
     }
 
     setState(() => _saving = true);
+    final name = _nameController.text.trim();
+    final weekdays = Set.of(_selectedWeekdays);
+    final reminderTime = _reminderEnabled ? _formatTime(_reminderTime) : null;
+    final notifications = ref.read(habitNotificationServiceProvider);
+    final existing = widget.habit;
+
     try {
-      await repository.create(
-        name: _nameController.text.trim(),
-        weekdays: Set.of(_selectedWeekdays),
-        reminderTime: _reminderEnabled ? _formatTime(_reminderTime) : null,
-      );
+      if (existing != null) {
+        await repository.update(
+          habitId: existing.id,
+          name: name,
+          weekdays: weekdays,
+          reminderTime: reminderTime,
+        );
+        if (reminderTime != null) {
+          await notifications.scheduleForHabit(
+            habitId: existing.id,
+            name: name,
+            weekdays: weekdays,
+            reminderTime: reminderTime,
+          );
+        } else {
+          await notifications.cancelForHabit(existing.id);
+        }
+      } else {
+        await repository.create(
+          name: name,
+          weekdays: weekdays,
+          reminderTime: reminderTime,
+        );
+      }
       if (mounted) context.pop();
     } catch (_) {
       if (!mounted) return;
@@ -161,7 +211,7 @@ class _NewHabitScreenState extends ConsumerState<NewHabitScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Novo Hábito',
+          _isEditing ? 'Editar Hábito' : 'Novo Hábito',
           style: theme.textTheme.headlineMedium?.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -185,7 +235,7 @@ class _NewHabitScreenState extends ConsumerState<NewHabitScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Criar novo hábito',
+                  _isEditing ? 'Editar hábito' : 'Criar novo hábito',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontSize: 28,
                     color: colors.onSurface,
@@ -444,7 +494,11 @@ class _NewHabitScreenState extends ConsumerState<NewHabitScreen> {
                           )
                         : const Icon(Icons.check_circle_outline),
                     label: Text(
-                      _saving ? 'Salvando...' : 'Salvar hábito',
+                      _saving
+                          ? 'Salvando...'
+                          : _isEditing
+                          ? 'Salvar alterações'
+                          : 'Salvar hábito',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),

@@ -26,9 +26,7 @@ class GoogleSignInButton extends StatelessWidget {
         side: const BorderSide(color: _stroke),
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         textStyle: const TextStyle(
           fontFamily: 'GoogleSans',
           fontWeight: FontWeight.w500,
@@ -38,30 +36,30 @@ class GoogleSignInButton extends StatelessWidget {
       ),
       child: isLoading
           ? const SizedBox.square(
-        dimension: 20,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          semanticsLabel: 'Entrando',
-        ),
-      )
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: 'Entrando',
+              ),
+            )
           : Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(
-            'assets/images/logo-google.png',
-            width: 20,
-            height: 20,
-            excludeFromSemantics: true,
-          ),
-          const SizedBox(width: 10),
-          const Flexible(
-            child: Text(
-              'Continuar com o Google',
-              overflow: TextOverflow.ellipsis,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'assets/images/logo-google.png',
+                  width: 20,
+                  height: 20,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: 10),
+                const Flexible(
+                  child: Text(
+                    'Continuar com o Google',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }

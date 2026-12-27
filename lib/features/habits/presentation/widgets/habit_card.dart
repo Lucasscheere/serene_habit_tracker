@@ -4,17 +4,19 @@ import '../../../../app/theme/theme.dart';
 import '../../domain/habit.dart';
 import 'habit_formatters.dart';
 
-enum _HabitAction { archive, delete }
+enum _HabitAction { edit, archive, delete }
 
 class HabitCard extends StatelessWidget {
   const HabitCard({
     super.key,
     required this.habit,
+    required this.onEdit,
     required this.onArchive,
     required this.onDelete,
   });
 
   final Habit habit;
+  final VoidCallback onEdit;
   final VoidCallback onArchive;
   final VoidCallback onDelete;
 
@@ -89,6 +91,8 @@ class HabitCard extends StatelessWidget {
                 icon: Icon(Icons.more_vert, color: colors.onSurface),
                 onSelected: (action) {
                   switch (action) {
+                    case _HabitAction.edit:
+                      onEdit();
                     case _HabitAction.archive:
                       onArchive();
                     case _HabitAction.delete:
@@ -96,6 +100,10 @@ class HabitCard extends StatelessWidget {
                   }
                 },
                 itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: _HabitAction.edit,
+                    child: Text('Editar'),
+                  ),
                   const PopupMenuItem(
                     value: _HabitAction.archive,
                     child: Text('Arquivar'),

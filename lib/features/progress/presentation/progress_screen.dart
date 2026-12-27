@@ -1,13 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../shared/widgets/serene_app_bar.dart';
 
-class ProgressScreen extends StatelessWidget {
+import '../../../app/router/routes.dart';
+import '../../../app/theme/theme.dart';
+import '../../../shared/widgets/serene_app_bar.dart';
+import '../../habits/domain/habit.dart';
+import '../../habits/habits_providers.dart';
+import 'widgets/progress_empty_state.dart';
+import 'widgets/progress_highlights_section.dart';
+import 'widgets/progress_stats.dart';
+import 'widgets/recent_history_card.dart';
+import 'widgets/two_week_rhythm_card.dart';
+
+class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final habitsAsync = ref.watch(habitsStreamProvider);
+    final today = Habit.dayOf(DateTime.now());
+
     return Scaffold(
       appBar: const SereneAppBar(title: 'Progresso'),
+      body: habitsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Não foi possível carregar seu progresso.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton(
+                  onPressed: () => ref.invalidate(habitsStreamProvider),
+                  child: const Text('Tentar novamente'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        data: (habits) {
+          final hasAnyCompletion = habits.any(
+            (h) => h.completedDates.isNotEmpty,
+          );
+          if (!hasAnyCompletion) {
+            return ProgressEmptyState(
+              onGoToToday: () => context.go(AppRoutes.today),
+            );
+          }
+
+          final activeHabits = habits.where((h) => !h.isArchived).toList();
+          final rhythm = twoWeekRhythm(habits, today);
+          final history = recentHistory(habits, today);
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenMargin,
+              AppSpacing.md,
+              AppSpacing.screenMargin,
+              AppSpacing.lg,
+            ),
+            children: [
+              TwoWeekRhythmCard(days: rhythm),
+              const SizedBox(height: AppSpacing.lg),
+              ProgressHighlightsSection(
+                activeHabits: activeHabits,
+                today: today,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              RecentHistoryCard(entries: history),
+            ],
+          );
+        },
+      ),
     );
   }
 }

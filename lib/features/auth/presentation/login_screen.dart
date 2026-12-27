@@ -78,8 +78,9 @@ class LoginScreen extends ConsumerWidget {
                   const SizedBox(height: 36),
                   GoogleSignInButton(
                     isLoading: isLoading,
-                    onPressed: () =>
-                        ref.read(loginViewModelProvider.notifier).signInWithGoogle(),
+                    onPressed: () => ref
+                        .read(loginViewModelProvider.notifier)
+                        .signInWithGoogle(),
                   ),
                 ],
               ),
