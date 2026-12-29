@@ -100,6 +100,39 @@ List<DayProgress> twoWeekRhythm(List<Habit> habits, DateTime today) {
   );
 }
 
+enum HabitDayStatus { completed, missed, pending, free }
+
+class HabitDayProgress {
+  const HabitDayProgress({required this.date, required this.status});
+
+  final DateTime date;
+  final HabitDayStatus status;
+}
+
+/// Retorna 14 dias para um único hábito, diferenciando dias feitos,
+/// previstos não feitos (passados), pendente (hoje) e livres/futuros.
+List<HabitDayProgress> twoWeekHabitRhythm(Habit habit, DateTime today) {
+  final reference = Habit.dayOf(today);
+  final currentMonday = reference.subtract(
+    Duration(days: reference.weekday - DateTime.monday),
+  );
+  final start = currentMonday.subtract(const Duration(days: 7));
+
+  return List.generate(14, (i) {
+    final day = start.add(Duration(days: i));
+    if (habit.isCompletedOn(day)) {
+      return HabitDayProgress(date: day, status: HabitDayStatus.completed);
+    }
+    if (!habit.isScheduledOn(day) || day.isAfter(reference)) {
+      return HabitDayProgress(date: day, status: HabitDayStatus.free);
+    }
+    if (day == reference) {
+      return HabitDayProgress(date: day, status: HabitDayStatus.pending);
+    }
+    return HabitDayProgress(date: day, status: HabitDayStatus.missed);
+  });
+}
+
 /// Retorna até [limit] dias mais recentes com hábitos agendados.
 List<DayProgress> recentHistory(
   List<Habit> habits,

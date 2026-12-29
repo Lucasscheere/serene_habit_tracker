@@ -45,7 +45,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final habitsAsync = ref.watch(habitsStreamProvider);
     final today = Habit.dayOf(DateTime.now());
-    final weekDays = currentWeekDays(today);
 
     return Scaffold(
       appBar: const SereneAppBar(title: 'Hoje'),
@@ -97,7 +96,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               WeekStrip(
-                days: weekDays,
+                lastDate: today,
                 selectedDate: _selectedDate,
                 habits: habits,
                 onSelectDate: (day) =>

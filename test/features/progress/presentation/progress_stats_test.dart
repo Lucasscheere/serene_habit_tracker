@@ -53,4 +53,22 @@ void main() {
     expect(attention?.completed, 1);
     expect(attention?.scheduled, 4);
   });
+
+  test('twoWeekHabitRhythm diferencia feito, não feito, pendente e livre', () {
+    final monWedFri = Habit(
+      id: '3',
+      name: 'Correr',
+      weekdays: {DateTime.monday, DateTime.wednesday, DateTime.friday},
+      createdAt: DateTime(2026, 12, 21), // segunda
+      completedDates: {DateTime(2026, 12, 21)}, // segunda feita
+    );
+    // Referência: sexta-feira, 25/12/2026
+    final days = twoWeekHabitRhythm(monWedFri, DateTime(2026, 12, 25));
+    expect(days.length, 14);
+    expect(days[7].status, HabitDayStatus.completed); // seg 21
+    expect(days[8].status, HabitDayStatus.free); // ter 22
+    expect(days[9].status, HabitDayStatus.missed); // qua 23
+    expect(days[11].status, HabitDayStatus.pending); // sex 25 (hoje)
+    expect(days[12].status, HabitDayStatus.free); // sáb 26 (futuro)
+  });
 }
